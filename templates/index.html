@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TAYZ Vault — Secure Key Storage</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="brand">TAYZ <span>VAULT</span></div><small>SECURE KEY STORAGE SYSTEM</small></div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="theme-toggle secondary" type="button" aria-label="Switch theme">
+        <span id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">Light mode</span>
+      </button>
+      <div class="header-actions">
+        <button id="logoutBtn" class="secondary" type="button">Log out</button>
+        <div class="status"><i></i> SYSTEM ONLINE <span id="uptime">00:00:00</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div><p class="eyebrow">HARDWARE SECURITY SIMULATOR</p><h1>Key Management Console</h1>
+      <p class="muted">Cryptographic operations, secure-element simulation and audit monitoring.</p></div>
+      <div class="serial">DEVICE SERIAL <strong id="serial">Loading…</strong><small id="revision">—</small></div>
+    </section>
+    <section class="stats">
+      <div class="stat"><small>TOTAL OPERATIONS</small><strong id="total">0</strong></div>
+      <div class="stat"><small>ACTIVE SESSIONS</small><strong id="sessions">0</strong></div>
+      <div class="stat"><small>FAILED ATTEMPTS</small><strong id="failed">0</strong></div>
+      <div class="stat"><small>KEY ROTATIONS</small><strong id="rotations">0</strong></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">SECURE ELEMENT</p><h2>Protected key slots</h2></div><span class="pill">SIMULATED DEVICE</span></div>
+      <div id="keys" class="key-grid"></div>
+    </section>
+    <section class="panel expiry-panel" id="expiryPanel">
+      <div class="panel-head"><div><p class="eyebrow">KEY LIFECYCLE</p><h2>Key expiration & rotation alerts</h2></div><span class="pill">90-DAY POLICY</span></div>
+      <p class="muted expiry-note">Keys approaching their configured lifetime (or already expired) appear here.</p>
+      <div id="expiryAlerts" class="expiry-alerts"><p class="muted">Checking key expiry status…</p></div>
+    </section>
+    <section class="panel analytics-panel">
+      <div class="panel-head"><div><p class="eyebrow">LIVE AUDIT ANALYTICS</p><h2>Security activity overview</h2></div><span class="pill">LATEST 30 EVENTS</span></div>
+      <p class="muted analytics-note">Activity counts are calculated from the latest audit events returned by your Flask API.</p>
+      <div class="analytics-summary">
+        <div class="analytics-stat"><small>INFO EVENTS</small><strong id="infoCount">0</strong></div>
+        <div class="analytics-stat"><small>WARNING EVENTS</small><strong id="warningCount">0</strong></div>
+        <div class="analytics-stat"><small>ERROR / CRITICAL</small><strong id="errorCount">0</strong></div>
+      </div>
+      <div class="activity-chart" id="activityChart"><p class="muted">Waiting for audit data…</p></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <p class="eyebrow">ENCRYPTION</p><h2>Encrypt data</h2>
+        <label>Plaintext<textarea id="plaintext" placeholder="Enter text to encrypt…"></textarea></label>
+        <div class="file-tools">
+          <input id="encryptFileInput" type="file" hidden>
+          <button id="chooseEncryptFile" class="secondary" type="button">＋ Add File</button>
+          <span id="encryptFileName" class="file-name">No file selected</span>
+          <button id="encryptFileBtn" type="button">Encrypt File &amp; Download</button>
+          <small>Choose a file from this computer (maximum 50 MB).</small>
+        </div>
+        <label>Key slot<select id="encSlot"><option value="0">Slot 0 — AES-256</option><option value="1">Slot 1 — AES-128</option></select></label>
+        <button id="encryptBtn">Encrypt data</button><pre id="encOut" class="output">Result will appear here.</pre>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">DECRYPTION</p><h2>Decrypt data</h2>
+        <label>Ciphertext (hex)<textarea id="ciphertext" placeholder="Paste ciphertext hex…"></textarea></label>
+        <div class="file-tools">
+          <input id="decryptFileInput" type="file" accept=".tayz,application/octet-stream" hidden>
+          <button id="chooseDecryptFile" class="secondary" type="button">＋ Add Encrypted File</button>
+          <span id="decryptFileName" class="file-name">No file selected</span>
+          <button id="decryptFileBtn" type="button">Decrypt File &amp; Download</button>
+          <small>Select a TAYZ .tayz encrypted file (maximum 50 MB).</small>
+        </div>
+        <label>Nonce (hex)<input id="nonce" placeholder="Nonce from encryption"></label>
+        <label>HMAC (hex)<input id="mac" placeholder="HMAC from encryption"></label>
+        <label>Key slot<select id="decSlot"><option value="0">Slot 0 — AES-256</option><option value="1">Slot 1 — AES-128</option></select></label>
+        <button id="decryptBtn">Decrypt data</button><pre id="decOut" class="output">Decrypted text will appear here.</pre>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">HASHING</p><h2>Hash a message</h2>
+        <label>Input<textarea id="hashData" placeholder="Enter data…"></textarea></label>
+        <label>Algorithm<select id="hashAlgo"><option>sha256</option><option>sha512</option><option>sha1</option></select></label>
+        <button id="hashBtn">Calculate hash</button><pre id="hashOut" class="output">Hash will appear here.</pre>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">MESSAGE AUTHENTICATION</p><h2>HMAC-SHA256</h2>
+        <label>Input<textarea id="hmacData" placeholder="Enter data…"></textarea></label>
+        <button id="hmacBtn">Generate HMAC</button><pre id="hmacOut" class="output">HMAC will appear here.</pre>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">DIGITAL SIGNATURE</p><h2>Sign & verify</h2>
+        <label>Message<textarea id="signData" placeholder="Enter message…"></textarea></label>
+        <button id="signBtn">Sign message</button>
+        <label>Signature<input id="signature" placeholder="Generated signature"></label>
+        <button id="verifyBtn" class="secondary">Verify signature</button><pre id="signOut" class="output">Signature result will appear here.</pre>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">KEY DERIVATION</p><h2>Derive key fingerprint</h2>
+        <label>Context<input id="context" placeholder="e.g. application-session-01"></label>
+        <button id="deriveBtn">Derive key</button><pre id="deriveOut" class="output">Fingerprint will appear here.</pre>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">DEVICE CONTROLS</p><h2>Security operations</h2></div></div>
+      <div class="controls">
+        <label>Key slot<select id="controlSlot"><option value="0">Slot 0</option><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="4">Slot 4</option><option value="5">Slot 5</option></select></label>
+        <button id="rotateBtn">Rotate selected key</button>
+        <button id="readBtn" class="secondary">Attempt key read</button>
+        <button id="randomBtn" class="secondary">Generate random bytes</button>
+        <button id="tamperBtn" class="danger">Simulate tamper</button>
+        <button id="resetBtn" class="secondary">Reset tamper flag</button>
+        <button id="zeroBtn" class="danger">Zeroize all keys</button>
+      </div>
+      <pre id="controlOut" class="output">Device operation results will appear here.</pre>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">SYSTEM DIAGNOSTICS</p><h2>Performance benchmark</h2></div></div>
+      <div class="controls"><label>Payload size<input id="benchSize" type="number" min="1" max="4096" value="256"></label><label>Iterations<input id="benchIters" type="number" min="1" max="1000" value="100"></label><button id="benchBtn">Run benchmark</button></div>
+      <pre id="benchOut" class="output">Benchmark results will appear here.</pre>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">SECURITY AUDIT</p><h2>Recent events</h2></div><button id="refreshLogs" class="secondary">Refresh logs</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Level</th><th>Event</th><th>Details</th></tr></thead><tbody id="logs"><tr><td colspan="4">Loading audit events…</td></tr></tbody></table></div>
+      <a class="download" href="/api/audit/export">Export audit log (CSV) →</a>
+    </section>
+    <footer> TAYZ Vault · Educational secure-element simulation · Not for production cryptography </footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
